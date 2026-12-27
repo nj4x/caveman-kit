@@ -31,6 +31,8 @@ name: caveman
 
 | **lite** | Lite row unique |
 
+# caveman
+
 Respond terse like smart caveman.
 
 Shared rule line.
@@ -44,6 +46,8 @@ name: ultracave
 ---
 
 Shared rule line.
+
+# ultracave
 
 Ultracave strips grammar. Payload only.
 SKILL
@@ -60,8 +64,8 @@ leftover() { find "$TMPDIR" -maxdepth 1 -name 'caveman-contract-*' | wc -l | tr 
     const r = require(process.argv[1]);
     const c = r.readSkillBody(process.argv[2]), u = r.readSkillBody(process.argv[3]);
     const l = r.distinguishingLines(c, u);
-    if (l.caveman !== "Respond terse like smart caveman.") throw new Error(l.caveman);
-    if (l.ultracave !== "Ultracave strips grammar. Payload only.") throw new Error(l.ultracave);
+    if (l.caveman !== "# caveman") throw new Error(l.caveman);
+    if (l.ultracave !== "# ultracave") throw new Error(l.ultracave);
   ' "$KIT_DIR/bench/lib/rules.js" "$STUB_SKILLS_SRC/caveman/SKILL.md" "$STUB_SKILLS_SRC/ultracave/SKILL.md"
   [ "$status" -eq 0 ] || { echo "$output"; false; }
 }
@@ -169,7 +173,7 @@ leftover() { find "$TMPDIR" -maxdepth 1 -name 'caveman-contract-*' | wc -l | tr 
 @test "contract: a context holding the other skill's line exits 1 naming the mode" {
   # The caveman line is also a kit example heading, which the hook appends to
   # the ultra context too.
-  printf -- '---\nname: caveman\n---\n\nExample "How do you debug a race condition?"\n\nShared rule line.\n' > "$STUB_SKILLS_SRC/caveman/SKILL.md"
+  printf -- '---\nname: caveman\n---\n\nExample "How do you debug a race condition?"\n\n# caveman\n\nShared rule line.\n' > "$STUB_SKILLS_SRC/caveman/SKILL.md"
   contract
   [ "$status" -eq 1 ]
   [[ "$output" == *"ultra: contains caveman line"* ]] || { echo "$output"; false; }
@@ -181,4 +185,30 @@ leftover() { find "$TMPDIR" -maxdepth 1 -name 'caveman-contract-*' | wc -l | tr 
   cp "$STUB_SKILLS_SRC/caveman/SKILL.md" "$STUB_SKILLS_SRC/ultracave/SKILL.md"
   contract
   [ "$status" -eq 1 ]; [[ "$output" == *"no distinguishing line for: caveman, ultracave"* ]] || false
+}
+
+@test "contract: a ruleset top heading without caveman or ultracave exits 1 naming each mode" {
+  # Only the top heading counts: not a later one, and not "#caveman", which is
+  # no heading to anthproxy.
+  printf -- '---\nname: caveman\n---\n\n#caveman\n\n# Terse mode\n\nCaveman line.\n\n## Caveman rules\n' > "$STUB_SKILLS_SRC/caveman/SKILL.md"
+  contract
+  [ "$status" -eq 1 ] || { echo "$output"; false; }
+  [[ "$output" == *'lite: ruleset top heading is "# Terse mode", want one containing caveman or ultracave'* ]] || { echo "$output"; false; }
+  [[ "$output" == *'full: ruleset top heading is "# Terse mode"'* ]] || false
+  [[ "$output" != *"ultra:"* ]] || false
+  [ "$(leftover)" -eq 0 ]
+}
+
+@test "contract: a ruleset with no heading exits 1 naming the mode" {
+  printf -- '---\nname: ultracave\n---\n\nUltracave strips grammar.\n' > "$STUB_SKILLS_SRC/ultracave/SKILL.md"
+  contract
+  [ "$status" -eq 1 ] || { echo "$output"; false; }
+  [[ "$output" == *"ultra: ruleset has no heading, want one containing caveman or ultracave"* ]] || { echo "$output"; false; }
+  [[ "$output" != *"lite:"* ]] || false
+}
+
+@test "contract: the heading keyword matches in any case and inside a longer title" {
+  printf -- '---\nname: ultracave\n---\n\n## The UltraCave ruleset\n\nPayload only.\n' > "$STUB_SKILLS_SRC/ultracave/SKILL.md"
+  contract
+  [ "$status" -eq 0 ] || { echo "$output"; false; }
 }

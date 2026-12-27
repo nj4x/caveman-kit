@@ -40,11 +40,11 @@ In `ultra` mode the hook injects the upstream `ultracave` body, and falls back t
       - Neither skill present and the call exited non-zero: `contract.js` repeats the tag lookup of step 1 for the same tag. If the repeat fails, the network was lost during the run: exit `2`. If the repeat succeeds, upstream was reachable and the CLI still installed nothing: exit `1`. The message prints the tail of the call's stderr in both cases, so the maintainer can tell a dropped repository layout from a transient clone error.
    4. Run the real hook once per mode (`lite`, `full`, `ultra`), each with a fresh flag file in the temporary `HOME`, from a temporary non-git cwd. A hook that produces no context exits `1`.
    5. Derive one **distinguishing line** for each skill with `bench/lib/rules.js` (shared with decision 4): the first non-empty body line that does not occur in the other skill's body, skipping lines the hook rewrites or drops (intensity-table rows, `- <mode>:` bullets, anything matching `wenyan`). Real text is used rather than a hardcoded string, so upstream rewording does not break the check by itself. A skill with no distinguishing line is an assertion failure (exit `1`), because the check could run but upstream gives it nothing to tell the skills apart.
-   6. Assert. `ultra` must produce the header `(rules: ultracave)`, contain the `ultracave` distinguishing line, and not contain the caveman one. `lite` and `full` must produce `(rules: caveman)`, contain the caveman distinguishing line, and not contain the `ultracave` one.
+   6. Assert. `ultra` must produce the header `(rules: ultracave)`, contain the `ultracave` distinguishing line, and not contain the caveman one. `lite` and `full` must produce `(rules: caveman)`, contain the caveman distinguishing line, and not contain the `ultracave` one. (Amended by home ADR-0001 decision 2: in every mode, the first heading of the injected ruleset must also contain `caveman` or `ultracave`, in any case.)
 
    Exit codes:
    - `0`: every assertion passed.
-   - `1`: upstream content broke the contract. This covers a named skill missing or unusable after an install call that reached upstream (step 3), a mode with no context (step 4), a skill with no distinguishing line (step 5), and a wrong header or line (step 6). Each failure is printed. A step 3 failure stops the run, because steps 5 and 6 need both bodies. Steps 4 to 6 report every failure before exiting.
+   - `1`: upstream content broke the contract. This covers a named skill missing or unusable after an install call that reached upstream (step 3), a mode with no context (step 4), a skill with no distinguishing line (step 5), and a wrong header, line or top heading (step 6). Each failure is printed. A step 3 failure stops the run, because steps 5 and 6 need both bodies. Steps 4 to 6 report every failure before exiting.
    - `2`: the environment stopped the check before upstream content could be judged. This covers a failed tag lookup or empty tag set (step 1), a CLI that cannot start (step 2), and an install that produced nothing while the repeated tag lookup also failed (step 3).
 
    Every exit path, including `0`, first removes the temporary `HOME` and cwd. It opens no issue.
@@ -105,7 +105,7 @@ flowchart TD
     CH -->|"a mode produces no context: outcome 1"| CLN
     CH -->|context per mode| CD["bench/lib/rules.js: distinguishing line per skill"]
     CD -->|"no line for a skill: outcome 1"| CLN
-    CD -->|both lines| CA{"Headers and lines as expected for every mode?"}
+    CD -->|both lines| CA{"Headers, lines and top headings as expected for every mode?"}
     CA -->|"no: outcome 1"| CLN
     CA -->|"yes: outcome 0"| CLN
     CLN[Remove temporary HOME and cwd] --> OUT{outcome}
