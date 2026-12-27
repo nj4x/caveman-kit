@@ -66,3 +66,7 @@ Formal requirements carry stable IDs (e.g. `REQ-1234`) assigned by `/FS-skill` a
 - **Inline `(ID)` tags** — parenthetical IDs on individual spec items (user stories, implementation decisions) that trace to a requirement.
 
 `CONTEXT.md` never carries requirement IDs — it stays a pure glossary of names and definitions. IDs live in specs, tickets, ADRs, and commit/PR bodies.
+
+## Shared knowledge
+
+The Home Repo holds shared terms and decisions that bind several repos. Find it at `../home` beside the main checkout; otherwise clone https://github.com/nj4x/home.git. Read its `GLOSSARY.md` for terms missing here, and its `docs/adr/` for decisions that list this repo. If you have no access, continue without it.
