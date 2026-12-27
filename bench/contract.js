@@ -4,7 +4,8 @@
 //
 // Upstream contract check (ADR 0026 decision 3): installs the real caveman
 // and ultracave skills at a release tag into a temporary HOME, runs the real
-// SessionStart hook once per mode, and asserts which ruleset each mode gets.
+// SessionStart hook once per mode, and asserts which ruleset each mode gets
+// and that its top heading names it (home ADR-0001 decision 2).
 // Maintainer-only (ADR 0008): no API calls, never copied by install.sh or
 // update.sh, never run by CI. Needs the network (tag lookup, npx skills add).
 //
@@ -145,9 +146,25 @@ function runHook(ctx, mode) {
   }
 }
 
+// anthproxy protects the ruleset from this heading on (home ADR-0001
+// decision 2), so the pattern follows its heading match: any level, any case.
+const TOP_HEADING = /^#{1,6}[ \t]+\S.*$/m;
+const HEADING_KEYWORD = /caveman|ultracave/i;
+
+// null when the first heading in `text` names the ruleset, else the reason.
+function headingFailure(text) {
+  const found = text.match(TOP_HEADING);
+  if (found && HEADING_KEYWORD.test(found[0])) return null;
+  const what = found ? `ruleset top heading is ${JSON.stringify(found[0].trim())}` : 'ruleset has no heading';
+  return `${what}, want one containing caveman or ultracave`;
+}
+
 function assertContexts(contexts, bodies) {
   const failures = [];
-  for (const m of MODES) if (contexts[m] === null) failures.push(`${m}: hook produced no context`);
+  for (const m of MODES) {
+    const bad = contexts[m] === null ? 'hook produced no context' : headingFailure(contexts[m]);
+    if (bad) failures.push(`${m}: ${bad}`);
+  }
   let lines = null;
   try {
     lines = rules.distinguishingLines(bodies.caveman, bodies.ultracave);

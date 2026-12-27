@@ -198,12 +198,14 @@ probe `npx skills --version`, install both skills with `install_skills`, run
 the real SessionStart hook for `lite`, `full` and `ultra`, derive one
 distinguishing line per skill (`lib/rules.js`), and assert that `ultra` gets
 `(rules: ultracave)` with the `ultracave` line and without the caveman line,
-and `lite`/`full` the reverse.
+and `lite`/`full` the reverse. In every mode the top heading of the injected
+ruleset must contain `caveman` or `ultracave`, because anthproxy finds the
+ruleset by it (home ADR-0001).
 
 | Exit | Meaning |
 |------|---------|
 | `0` | every assertion passed |
-| `1` | upstream content broke the contract (skill missing, unusable or not distinguishable, a mode with no hook context, wrong header or line); every failure is printed |
+| `1` | upstream content broke the contract (skill missing, unusable or not distinguishable, a mode with no hook context, wrong header or line, top heading without `caveman` or `ultracave`); every failure is printed |
 | `2` | the environment stopped the check (tag lookup, unknown or unreachable `--tag`, CLI probe, install that produced nothing while the repeat tag lookup also failed) |
 
 The temporary dir is removed on every exit. It opens no issue.

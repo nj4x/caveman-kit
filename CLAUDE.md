@@ -29,7 +29,7 @@ echo '{"prompt":"/caveman ultra","cwd":"'$PWD'"}' | node hooks/caveman-mode-trac
 node bench/contract.js [--tag vX.Y.Z]   # upstream contract check (ADR 0026): no API quota, needs network
 ```
 
-Run it before each kit release and on each new upstream tag. It installs both skills at the tag into a temp `HOME` and checks that `ultra` gets the `ultracave` ruleset and `lite`/`full` the caveman one. Exit 0 pass, 1 upstream broke the contract, 2 environment stopped the check.
+Run it before each kit release and on each new upstream tag. It installs both skills at the tag into a temp `HOME` and checks that `ultra` gets the `ultracave` ruleset and `lite`/`full` the caveman one, each with `caveman` or `ultracave` in its top heading (home ADR-0001). Exit 0 pass, 1 upstream broke the contract, 2 environment stopped the check.
 
 ## Architecture
 
