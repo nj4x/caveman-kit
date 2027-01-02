@@ -53,6 +53,10 @@ Two lifecycles that must stay symmetric:
 - **Patch scripts are idempotent** — re-running detects prior injection (marker string in settings, sentinel comments in statusline, existing key in frontmatter) and skips.
 - Valid modes: `off, lite, full, ultra` (wenyan modes dropped per ADR 0006) — must match the kit-supported levels.
 
+## Commits
+
+Commit subjects and PR titles read `type(scope): summary`; the scope is optional. Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `perf`, `revert`. A subject with a ticket ends in it, `(#N)`, or `(owner/repo#N)` for a ticket in another repo; one without carries no tag. A squash merge may also append the PR number, `(#N)`; do not add it by hand. Git's default `Merge ` and `Revert "` subjects are exempt, as are the factory's `wip: handoff <k>` commits and `Spec #<n>` PR titles. Do not copy prefixes from older commits.
+
 ## Design records
 
 `docs/adr/` holds the accepted ADRs (auto-install, frontmatter patch, uninstall symmetry/manifest, per-repo mode, SubagentStart delivery, dropped wenyan support, ultracave onboarding 0020, unpinned skill version 0021, and the bench records). Code comments cite them by number — read the relevant ADR before changing behavior it governs, and record significant new decisions as a new ADR.
